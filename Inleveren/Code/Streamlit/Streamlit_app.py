@@ -293,6 +293,24 @@ if keuze == "Data Check":
                 with st.container(height=400):
                     for error in input_errors:
                         st.error(error)
+            st.error('the feasibility checks are also not met')
+            with st.expander("Click here for details"):
+                with st.container(key="error_details1"):
+                    if not feasibility_results["Minimum SOC"]:
+                        show_minimum_soc_errors(df1, check_soh)
+                    if not feasibility_results["SOH"]:
+                        st.error("SOH must be between 85% and 95%.")
+                    if not feasibility_results["Minimum charging time"]:
+                        show_minimum_charging_time_errors(df1)
+                    if not feasibility_results["Charging speed"]:
+                        show_charging_speed_errors(df1, check_soh)
+                    if not feasibility_results["Location continuity"]:
+                        show_location_continuity_errors(df1)
+                    if not feasibility_results["Overlapping trips"]:
+                        show_overlapping_trip_errors(df1)
+                    if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
+                        show_required_trip_errors(df1, df2)
+        
         else:
             validation_bp = bp.copy()
             validation_bp['bus'] = bus_numbers.astype(int)
