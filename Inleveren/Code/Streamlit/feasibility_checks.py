@@ -716,3 +716,12 @@ def status_check(text, is_valid):
 """
 
     st.markdown(html, unsafe_allow_html=True)
+
+
+def safe_check(check_function, *args, **kwargs):
+    try:
+        result = check_function(*args, **kwargs)
+        return bool(result), None
+
+    except Exception as e:
+        return None, str(e)

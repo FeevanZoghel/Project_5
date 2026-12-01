@@ -26,7 +26,8 @@ from feasibility_checks import (
     show_minimum_charging_time_errors,
     show_charging_speed_errors,
     show_overlapping_trip_errors,
-    status_check
+    status_check,
+    safe_check
 )
 
 from calculations import (
@@ -136,7 +137,95 @@ def load_html(filename, **variables):
 
     return html.strip()
 
+def run_feasibility_checks(df1, df2, check_soh):
+    return {
+        "Minimum SOC": safe_check(
+            validate_minimum_soc, df1, check_soh
+        ),
+        "SOH": safe_check(
+            validate_soh, check_soh
+        ),
+        "Minimum charging time": safe_check(
+            validate_minimum_charging_time, df1
+        ),
+        "Charging speed": safe_check(
+            validate_charging_speed, df1, check_soh
+        ),
+        "Location continuity": safe_check(
+            validate_location_continuity, df1
+        ),
+        "Overlapping trips": safe_check(
+            validate_no_overlapping_trips, df1
+        ),
+        "Required trips": safe_check(
+            validate_required_trips, df1, df2
+        )
+    }
 
+def show_feasibility_details(
+    feasibility_results, df1, df2, check_soh, container_key
+):
+    has_failed = any(
+        status is False
+        for status, error in feasibility_results.values()
+    )
+
+    has_unchecked = any(
+        status is None
+        for status, error in feasibility_results.values()
+    )
+
+    if has_failed:
+        st.error("The bus planning is not feasible.")
+
+    if has_unchecked:
+        st.warning(
+            "Some feasibility checks could not be completed."
+        )
+
+    detail_functions = {
+        "Minimum SOC": lambda: show_minimum_soc_errors(
+            df1, check_soh
+        ),
+        "SOH": lambda: st.error(
+            "SOH must be between 85% and 95%."
+        ),
+        "Minimum charging time": lambda: show_minimum_charging_time_errors(
+            df1
+        ),
+        "Charging speed": lambda: show_charging_speed_errors(
+            df1, check_soh
+        ),
+        "Location continuity": lambda: show_location_continuity_errors(
+            df1
+        ),
+        "Overlapping trips": lambda: show_overlapping_trip_errors(
+            df1
+        ),
+        "Required trips": lambda: show_required_trip_errors(
+            df1, df2
+        )
+    }
+
+    if has_failed or has_unchecked:
+        with st.expander("Click here for details"):
+            with st.container(key=container_key):
+
+                for name, (status, error) in feasibility_results.items():
+
+                    if status is None:
+                        st.warning(
+                            f"{name}: Unable to check. {error}"
+                        )
+
+                    elif status is False:
+                        try:
+                            detail_functions[name]()
+
+                        except Exception as e:
+                            st.warning(
+                                f"{name}: Unable to show details. {e}"
+                            )
 load_css(
     "sidebar.css",
     data_check_icon=data_check_icon,
@@ -293,33 +382,22 @@ if keuze == "Data Check":
                 with st.container(height=400):
                     for error in input_errors:
                         st.error(error)
-            st.error('the feasibility checks are also not met')
-            with st.expander("Click here for details"):
-                with st.container(key="error_details1"):
-                    if not feasibility_results["Minimum SOC"]:
-                        show_minimum_soc_errors(df1, check_soh)
-                    if not feasibility_results["SOH"]:
-                        st.error("SOH must be between 85% and 95%.")
-                    if not feasibility_results["Minimum charging time"]:
-                        show_minimum_charging_time_errors(df1)
-                    if not feasibility_results["Charging speed"]:
-                        show_charging_speed_errors(df1, check_soh)
-                    if not feasibility_results["Location continuity"]:
-                        show_location_continuity_errors(df1)
-                    if not feasibility_results["Overlapping trips"]:
-                        show_overlapping_trip_errors(df1)
-                    if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
-                        show_required_trip_errors(df1, df2)
+
         
         else:
             validation_bp = bp.copy()
             validation_bp['bus'] = bus_numbers.astype(int)
             validation_bp['energy consumption'] = energy
-            data_valid = validate_bus_planning(validation_bp)
+            try:
+                data_valid = validate_bus_planning(validation_bp)
+
+            except Exception as e:
+                data_valid = False
+                st.error(f"Data validation could not be completed: {e}")
             if data_valid:
                 st.session_state['bp'] = validation_bp
 
-    if files_ready and data_valid:
+    if files_ready:
         with st.container(border=True, key="box_feasibility1"):
                     col_title, col_radio, col_logo = st.columns(
                         [4.5, 2, 0.5],
@@ -338,25 +416,11 @@ if keuze == "Data Check":
                         df1 = st.session_state['bp']
                         check_soh = 85
 
-                    validation_df = df1[[
-                        'start location', 'end location', 'start time', 'end time',
-                        'activity', 'line', 'energy consumption', 'bus'
-                    ]].copy()
-                    for col in ['start time', 'end time']:
-                        validation_df[col] = pd.to_datetime(validation_df[col], errors='coerce').dt.strftime('%H:%M:%S')
+                    df2 = st.session_state['tt']
 
-                    feasibility_results = {
-                        "Minimum SOC": validate_minimum_soc(df1, check_soh),
-                        "SOH": validate_soh(check_soh),
-                        "Minimum charging time": validate_minimum_charging_time(df1),
-                        "Charging speed": validate_charging_speed(df1, check_soh),
-                        "Location continuity": validate_location_continuity(df1),
-                        "Overlapping trips": validate_no_overlapping_trips(df1)
-                    }
-
-                    if 'tt' in st.session_state:
-                        df2 = st.session_state['tt']
-                        feasibility_results["Required trips"] = validate_required_trips(df1, df2)
+                    feasibility_results = run_feasibility_checks(
+                        df1, df2, check_soh
+                    )
 
                     with st.container(key="check_cards1"):
                         col1, col2 = st.columns(2)
@@ -375,24 +439,13 @@ if keuze == "Data Check":
                             else:
                                 st.info("Upload the timetable to check all required trips.")
 
-                    if not all(feasibility_results.values()):
-                        st.error("The bus planning is not feasible.")
-                        with st.expander("Click here for details"):
-                            with st.container(key="error_details1"):
-                                if not feasibility_results["Minimum SOC"]:
-                                    show_minimum_soc_errors(df1, check_soh)
-                                if not feasibility_results["SOH"]:
-                                    st.error("SOH must be between 85% and 95%.")
-                                if not feasibility_results["Minimum charging time"]:
-                                    show_minimum_charging_time_errors(df1)
-                                if not feasibility_results["Charging speed"]:
-                                    show_charging_speed_errors(df1, check_soh)
-                                if not feasibility_results["Location continuity"]:
-                                    show_location_continuity_errors(df1)
-                                if not feasibility_results["Overlapping trips"]:
-                                    show_overlapping_trip_errors(df1)
-                                if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
-                                    show_required_trip_errors(df1, df2)
+                    show_feasibility_details(
+                        feasibility_results,
+                        df1,
+                        df2,
+                        check_soh,
+                        container_key="error_details1"
+                    )
 
         col_energy, col_SoH = st.columns([2, 4], vertical_alignment="center")
         with col_energy:
@@ -507,26 +560,12 @@ if keuze == "Data Check":
                     df1 = st.session_state['improved_bp']
                     check_soh = st.session_state.get('improved_soh', 85)
 
-                validation_df = df1[[
-                    'start location', 'end location', 'start time', 'end time',
-                    'activity', 'line', 'energy consumption', 'bus'
-                ]].copy()
-                for col in ['start time', 'end time']:
-                    validation_df[col] = pd.to_datetime(validation_df[col], errors='coerce').dt.strftime('%H:%M:%S')
+                df2 = st.session_state['tt']
 
-                feasibility_results = {
-                    "Minimum SOC": validate_minimum_soc(df1, check_soh),
-                    "SOH": validate_soh(check_soh),
-                    "Minimum charging time": validate_minimum_charging_time(df1),
-                    "Charging speed": validate_charging_speed(df1, check_soh),
-                    "Location continuity": validate_location_continuity(df1),
-                    "Overlapping trips": validate_no_overlapping_trips(df1)
-                }
-
-                if 'tt' in st.session_state:
-                    df2 = st.session_state['tt']
-                    feasibility_results["Required trips"] = validate_required_trips(df1, df2)
-
+                feasibility_results = run_feasibility_checks(
+                    df1, df2, check_soh
+                )
+                
                 with st.container(key="check_cards"):
                     col1, col2 = st.columns(2)
                     with col1:
@@ -544,24 +583,13 @@ if keuze == "Data Check":
                         else:
                             st.info("Upload the timetable to check all required trips.")
 
-                if not all(feasibility_results.values()):
-                    st.error("The bus planning is not feasible.")
-                    with st.expander("Click here for details"):
-                        with st.container(key="error_details"):
-                            if not feasibility_results["Minimum SOC"]:
-                                show_minimum_soc_errors(df1, check_soh)
-                            if not feasibility_results["SOH"]:
-                                st.error("SOH must be between 85% and 95%.")
-                            if not feasibility_results["Minimum charging time"]:
-                                show_minimum_charging_time_errors(df1)
-                            if not feasibility_results["Charging speed"]:
-                                show_charging_speed_errors(df1, check_soh)
-                            if not feasibility_results["Location continuity"]:
-                                show_location_continuity_errors(df1)
-                            if not feasibility_results["Overlapping trips"]:
-                                show_overlapping_trip_errors(df1)
-                            if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
-                                show_required_trip_errors(df1, df2)
+                show_feasibility_details(
+                    feasibility_results,
+                    df1,
+                    df2,
+                    check_soh,
+                    container_key="error_details"
+                )
 
 
 elif keuze == "Visualisations":
