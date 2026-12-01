@@ -340,7 +340,7 @@ if keuze == "Data Check":
                         df2 = st.session_state['tt']
                         feasibility_results["Required trips"] = validate_required_trips(df1, df2)
 
-                    with st.container(key="check_cards"):
+                    with st.container(key="check_cards1"):
                         col1, col2 = st.columns(2)
                         with col1:
                             st.markdown('<div class="column-title">🔋 Battery & charging</div>', unsafe_allow_html=True)
