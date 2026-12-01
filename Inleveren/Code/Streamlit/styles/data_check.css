@@ -180,7 +180,7 @@ body,
 
 /* ===== FEASIBILITY ERROR DETAILS ===== */
 
-.st-key-error_details {
+:is(.st-key-error_details, .st-key-error_details1) {
     max-height: 360px;
     overflow-y: auto;
 }

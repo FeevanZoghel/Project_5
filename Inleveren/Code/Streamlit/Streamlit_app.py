@@ -360,7 +360,7 @@ if keuze == "Data Check":
                     if not all(feasibility_results.values()):
                         st.error("The bus planning is not feasible.")
                         with st.expander("Click here for details"):
-                            with st.container(key="error_details"):
+                            with st.container(key="error_details1"):
                                 if not feasibility_results["Minimum SOC"]:
                                     show_minimum_soc_errors(df1, check_soh)
                                 if not feasibility_results["SOH"]:
