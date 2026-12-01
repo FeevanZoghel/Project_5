@@ -206,8 +206,8 @@ body,
 
 /* ===== WHITE ALERT TEXT ===== */
 
-.st-key-box_feasibility [data-testid="stAlert"],
-.st-key-box_feasibility [data-testid="stAlert"] * {
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) [data-testid="stAlert"],
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) [data-testid="stAlert"] * {
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
 }
