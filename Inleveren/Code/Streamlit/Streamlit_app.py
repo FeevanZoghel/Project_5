@@ -392,7 +392,7 @@ if keuze == "Data Check":
                                 if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
                                     show_required_trip_errors(df1, df2)
     else:
-        st.write('upload bus planning, timetable and distance matrix first')
+        st.error('Upload files to see feasibility checks')
 
     st.markdown("### Improve bus planning")
 
