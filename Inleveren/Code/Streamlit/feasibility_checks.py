@@ -680,29 +680,9 @@ def status_check(label, result):
         label += " – Unable to check"
 
     st.markdown(f"""
-        <div style="
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            background_color: #F2F3F5;
-            padding: 10px 14px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            color: #222222;
-        ">
-            <div style="
-                background-color: {background_color};
-                color: #FFFFFF !important;
-                width: 34px;
-                height: 34px;
-                min-width: 34px;
-                border-radius: 7px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 24px;
-                font-weight: bold;
-            ">
+        <div class="feasibility-check-row">
+            <div class="feasibility-check-icon"
+                 style="background-color: {background_color};">
                 {icon}
             </div>
             <div>

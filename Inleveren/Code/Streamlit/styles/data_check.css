@@ -211,3 +211,38 @@ body,
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
 }
+
+/* ===== INDIVIDUAL FEASIBILITY CHECKS ===== */
+
+.feasibility-check-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    background-color: #F5F5F5 !important;
+    border: 1px solid #DADDE2 !important;
+    border-radius: 10px;
+
+    padding: 10px 14px;
+    margin-bottom: 5px;
+
+    color: #222222 !important;
+}
+
+.feasibility-check-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+
+    border-radius: 7px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 24px;
+    font-weight: bold;
+
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
