@@ -204,3 +204,9 @@ body,
     background: #000000 !important;
     border-color: #000000 !important;
 }
+
+/* White text inside feasibility error messages */
+.st-key-box_feasibility [data-testid="stAlert"]:has([data-testid="stNotificationContentError"]) p,
+.st-key-box_feasibility [data-testid="stAlert"]:has([data-testid="stNotificationContentError"]) span {
+    color: #FFFFFF !important;
+}
