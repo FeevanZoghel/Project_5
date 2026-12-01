@@ -392,158 +392,158 @@ if keuze == "Data Check":
                 step=1
             )
 
-    st.markdown("### Improve bus planning")
+        st.markdown("### Improve bus planning")
 
-    if st.button("Optimize", type="primary", disabled=not data_valid):
-        progress_bar = st.progress(0, text="Preparing optimization...")
-        start_time = time.monotonic()
+        if st.button("Optimize", type="primary", disabled=not data_valid):
+            progress_bar = st.progress(0, text="Preparing optimization...")
+            start_time = time.monotonic()
 
-        def update_progress(completed, total, phase):
-            if phase == "Completed":
-                progress_bar.progress(100, text="Optimization completed!")
-                return
-            if phase == "Returning buses to the garage":
-                progress_bar.progress(95, text="95% — Returning buses to the garage...")
-                return
-            percentage = int(95 * completed / max(total, 1))
-            elapsed = time.monotonic() - start_time
-            if completed > 0:
-                remaining = elapsed / completed * (total - completed)
-                remaining_text = f"Estimated {remaining:.0f} seconds remaining"
-            else:
-                remaining_text = "Calculating remaining time..."
-            progress_bar.progress(
-                percentage,
-                text=f"Optimizing bus planning... {percentage}% — {remaining_text}"
-            )
-
-        try:
-            improved_bp = solve_bus_planning(
-                st.session_state["bp"],
-                st.session_state["dm"],
-                st.session_state["tt"],
-                assumed_battery_value=SoH,
-                energy_method=energy_method,
-                progress_callback=update_progress
-            )
-            improved_bp['bus'] = improved_bp['bus'].astype(int)
-            st.session_state["improved_bp"] = improved_bp
-            st.session_state["improved_soh"] = SoH
-            material_trips = improved_bp[improved_bp["activity"] == "material trip"]
-            total_time = time.monotonic() - start_time
-            progress_bar.progress(100, text=f"Optimization completed in {total_time:.1f} seconds!")
-            st.success("Improved bus planning generated successfully!")
-        except Exception as e:
-            progress_bar.empty()
-            st.error(f"Solver failed: {e}")
-
-    if data_valid and 'improved_bp' in st.session_state:
-        export_bp = st.session_state['improved_bp'][[
-            'start location', 'end location', 'start time', 'end time',
-            'activity', 'line', 'energy consumption', 'bus'
-        ]].copy()
-        export_bp['bus'] = export_bp['bus'].astype(int)
-        for col in ['start time', 'end time']:
-            export_bp[col] = pd.to_datetime(export_bp[col], errors='coerce').dt.strftime('%H:%M:%S')
-        output = BytesIO()
-        with pd.ExcelWriter(output, engine='openpyxl') as writer:
-            export_bp.to_excel(writer, sheet_name='Improved Planning', index=False)
-        st.download_button(
-            label="Download improved bus planning",
-            data=output.getvalue(),
-            file_name="Improved_Bus_Planning.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        )
-
-        st.markdown("### Improved planning feasibility")
-
-        with st.container(border=True, key="box_feasibility"):
-            col_title, col_radio, col_logo = st.columns(
-                [4.5, 2, 0.5],
-                vertical_alignment="center"
-            )
-
-            with col_title:
-                st.markdown(
-                    '<div class="feasibility-title">Feasibility checks</div>',
-                    unsafe_allow_html=True
+            def update_progress(completed, total, phase):
+                if phase == "Completed":
+                    progress_bar.progress(100, text="Optimization completed!")
+                    return
+                if phase == "Returning buses to the garage":
+                    progress_bar.progress(95, text="95% — Returning buses to the garage...")
+                    return
+                percentage = int(95 * completed / max(total, 1))
+                elapsed = time.monotonic() - start_time
+                if completed > 0:
+                    remaining = elapsed / completed * (total - completed)
+                    remaining_text = f"Estimated {remaining:.0f} seconds remaining"
+                else:
+                    remaining_text = "Calculating remaining time..."
+                progress_bar.progress(
+                    percentage,
+                    text=f"Optimizing bus planning... {percentage}% — {remaining_text}"
                 )
 
-
-            with col_radio:
-                planning_choice = st.radio(
-                    "Select bus planning",
-                    ["Original planning", "Improved planning"],
-                    index = 1,
-                    horizontal=True,
-                    label_visibility="collapsed",
-                    key="feasibility_planning_choice"
+            try:
+                improved_bp = solve_bus_planning(
+                    st.session_state["bp"],
+                    st.session_state["dm"],
+                    st.session_state["tt"],
+                    assumed_battery_value=SoH,
+                    energy_method=energy_method,
+                    progress_callback=update_progress
                 )
-            with col_logo:
-                st.image("https://www.transdev.com/uploads/2026/09/logo.png", width=80)
+                improved_bp['bus'] = improved_bp['bus'].astype(int)
+                st.session_state["improved_bp"] = improved_bp
+                st.session_state["improved_soh"] = SoH
+                material_trips = improved_bp[improved_bp["activity"] == "material trip"]
+                total_time = time.monotonic() - start_time
+                progress_bar.progress(100, text=f"Optimization completed in {total_time:.1f} seconds!")
+                st.success("Improved bus planning generated successfully!")
+            except Exception as e:
+                progress_bar.empty()
+                st.error(f"Solver failed: {e}")
 
-            if planning_choice == 'Original planning':
-                df1 = st.session_state['bp']
-                check_soh = 85
-            else:
-                df1 = st.session_state['improved_bp']
-                check_soh = st.session_state.get('improved_soh', 85)
-
-            validation_df = df1[[
+        if data_valid and 'improved_bp' in st.session_state:
+            export_bp = st.session_state['improved_bp'][[
                 'start location', 'end location', 'start time', 'end time',
                 'activity', 'line', 'energy consumption', 'bus'
             ]].copy()
+            export_bp['bus'] = export_bp['bus'].astype(int)
             for col in ['start time', 'end time']:
-                validation_df[col] = pd.to_datetime(validation_df[col], errors='coerce').dt.strftime('%H:%M:%S')
+                export_bp[col] = pd.to_datetime(export_bp[col], errors='coerce').dt.strftime('%H:%M:%S')
+            output = BytesIO()
+            with pd.ExcelWriter(output, engine='openpyxl') as writer:
+                export_bp.to_excel(writer, sheet_name='Improved Planning', index=False)
+            st.download_button(
+                label="Download improved bus planning",
+                data=output.getvalue(),
+                file_name="Improved_Bus_Planning.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            )
 
-            feasibility_results = {
-                "Minimum SOC": validate_minimum_soc(df1, check_soh),
-                "SOH": validate_soh(check_soh),
-                "Minimum charging time": validate_minimum_charging_time(df1),
-                "Charging speed": validate_charging_speed(df1, check_soh),
-                "Location continuity": validate_location_continuity(df1),
-                "Overlapping trips": validate_no_overlapping_trips(df1)
-            }
+            st.markdown("### Improved planning feasibility")
 
-            if 'tt' in st.session_state:
-                df2 = st.session_state['tt']
-                feasibility_results["Required trips"] = validate_required_trips(df1, df2)
+            with st.container(border=True, key="box_feasibility"):
+                col_title, col_radio, col_logo = st.columns(
+                    [4.5, 2, 0.5],
+                    vertical_alignment="center"
+                )
 
-            with st.container(key="check_cards"):
-                col1, col2 = st.columns(2)
-                with col1:
-                    st.markdown('<div class="column-title">🔋 Battery & charging</div>', unsafe_allow_html=True)
-                    status_check("Minimum SOC is maintained (10%)", feasibility_results["Minimum SOC"])
-                    status_check("SOH is correct (between 85% and 95%)", feasibility_results["SOH"])
-                    status_check("Minimum charging time (15 minutes)", feasibility_results["Minimum charging time"])
-                    status_check("Charging speed is correct", feasibility_results["Charging speed"])
-                with col2:
-                    st.markdown('<div class="column-title">📍 Planning</div>', unsafe_allow_html=True)
-                    status_check("Start and end locations match", feasibility_results["Location continuity"])
-                    status_check("No overlapping trips", feasibility_results["Overlapping trips"])
-                    if "Required trips" in feasibility_results:
-                        status_check("All required trips", feasibility_results["Required trips"])
-                    else:
-                        st.info("Upload the timetable to check all required trips.")
+                with col_title:
+                    st.markdown(
+                        '<div class="feasibility-title">Feasibility checks</div>',
+                        unsafe_allow_html=True
+                    )
 
-            if not all(feasibility_results.values()):
-                st.error("The bus planning is not feasible.")
-                with st.expander("Click here for details"):
-                    with st.container(key="error_details"):
-                        if not feasibility_results["Minimum SOC"]:
-                            show_minimum_soc_errors(df1, check_soh)
-                        if not feasibility_results["SOH"]:
-                            st.error("SOH must be between 85% and 95%.")
-                        if not feasibility_results["Minimum charging time"]:
-                            show_minimum_charging_time_errors(df1)
-                        if not feasibility_results["Charging speed"]:
-                            show_charging_speed_errors(df1, check_soh)
-                        if not feasibility_results["Location continuity"]:
-                            show_location_continuity_errors(df1)
-                        if not feasibility_results["Overlapping trips"]:
-                            show_overlapping_trip_errors(df1)
-                        if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
-                            show_required_trip_errors(df1, df2)
+
+                with col_radio:
+                    planning_choice = st.radio(
+                        "Select bus planning",
+                        ["Original planning", "Improved planning"],
+                        index = 1,
+                        horizontal=True,
+                        label_visibility="collapsed",
+                        key="feasibility_planning_choice"
+                    )
+                with col_logo:
+                    st.image("https://www.transdev.com/uploads/2026/09/logo.png", width=80)
+
+                if planning_choice == 'Original planning':
+                    df1 = st.session_state['bp']
+                    check_soh = 85
+                else:
+                    df1 = st.session_state['improved_bp']
+                    check_soh = st.session_state.get('improved_soh', 85)
+
+                validation_df = df1[[
+                    'start location', 'end location', 'start time', 'end time',
+                    'activity', 'line', 'energy consumption', 'bus'
+                ]].copy()
+                for col in ['start time', 'end time']:
+                    validation_df[col] = pd.to_datetime(validation_df[col], errors='coerce').dt.strftime('%H:%M:%S')
+
+                feasibility_results = {
+                    "Minimum SOC": validate_minimum_soc(df1, check_soh),
+                    "SOH": validate_soh(check_soh),
+                    "Minimum charging time": validate_minimum_charging_time(df1),
+                    "Charging speed": validate_charging_speed(df1, check_soh),
+                    "Location continuity": validate_location_continuity(df1),
+                    "Overlapping trips": validate_no_overlapping_trips(df1)
+                }
+
+                if 'tt' in st.session_state:
+                    df2 = st.session_state['tt']
+                    feasibility_results["Required trips"] = validate_required_trips(df1, df2)
+
+                with st.container(key="check_cards"):
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        st.markdown('<div class="column-title">🔋 Battery & charging</div>', unsafe_allow_html=True)
+                        status_check("Minimum SOC is maintained (10%)", feasibility_results["Minimum SOC"])
+                        status_check("SOH is correct (between 85% and 95%)", feasibility_results["SOH"])
+                        status_check("Minimum charging time (15 minutes)", feasibility_results["Minimum charging time"])
+                        status_check("Charging speed is correct", feasibility_results["Charging speed"])
+                    with col2:
+                        st.markdown('<div class="column-title">📍 Planning</div>', unsafe_allow_html=True)
+                        status_check("Start and end locations match", feasibility_results["Location continuity"])
+                        status_check("No overlapping trips", feasibility_results["Overlapping trips"])
+                        if "Required trips" in feasibility_results:
+                            status_check("All required trips", feasibility_results["Required trips"])
+                        else:
+                            st.info("Upload the timetable to check all required trips.")
+
+                if not all(feasibility_results.values()):
+                    st.error("The bus planning is not feasible.")
+                    with st.expander("Click here for details"):
+                        with st.container(key="error_details"):
+                            if not feasibility_results["Minimum SOC"]:
+                                show_minimum_soc_errors(df1, check_soh)
+                            if not feasibility_results["SOH"]:
+                                st.error("SOH must be between 85% and 95%.")
+                            if not feasibility_results["Minimum charging time"]:
+                                show_minimum_charging_time_errors(df1)
+                            if not feasibility_results["Charging speed"]:
+                                show_charging_speed_errors(df1, check_soh)
+                            if not feasibility_results["Location continuity"]:
+                                show_location_continuity_errors(df1)
+                            if not feasibility_results["Overlapping trips"]:
+                                show_overlapping_trip_errors(df1)
+                            if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
+                                show_required_trip_errors(df1, df2)
 
 
 elif keuze == "Visualisations":
