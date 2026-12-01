@@ -302,7 +302,7 @@ if keuze == "Data Check":
                 st.session_state['bp'] = validation_bp
 
     if files_ready and data_valid:
-        with st.container(border=True, key="box_feasibility"):
+        with st.container(border=True, key="box_feasibility1"):
                     col_title, col_radio, col_logo = st.columns(
                         [4.5, 2, 0.5],
                         vertical_alignment="center"
@@ -376,7 +376,7 @@ if keuze == "Data Check":
                                 if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
                                     show_required_trip_errors(df1, df2)
 
-        col_energy, col_SoH = st.columns([2, 4], vertical_alignment="center")
+    col_energy, col_SoH = st.columns([2, 4], vertical_alignment="center")
     with col_energy:
         energy_method = st.selectbox(
             "Select an energy estimation method for all trips",
