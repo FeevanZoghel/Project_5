@@ -301,22 +301,6 @@ if keuze == "Data Check":
             if data_valid:
                 st.session_state['bp'] = validation_bp
 
-    col_energy, col_SoH = st.columns([2, 4], vertical_alignment="center")
-    with col_energy:
-        energy_method = st.selectbox(
-            "Select an energy estimation method for all trips",
-            ['Minimum', 'Mean', 'Maximum'],
-            index=1
-        )
-    with col_SoH:
-        SoH = st.slider(
-            "Select the State of Health (SoH) (%)",
-            min_value=85,
-            max_value=100,
-            value=85,
-            step=1
-        )
-
     if files_ready and data_valid:
         with st.container(border=True, key="box_feasibility"):
                     col_title, col_radio, col_logo = st.columns(
@@ -391,8 +375,22 @@ if keuze == "Data Check":
                                     show_overlapping_trip_errors(df1)
                                 if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
                                     show_required_trip_errors(df1, df2)
-    # else:
-    #     st.error('Upload files to see feasibility checks')
+
+        col_energy, col_SoH = st.columns([2, 4], vertical_alignment="center")
+    with col_energy:
+        energy_method = st.selectbox(
+            "Select an energy estimation method for all trips",
+            ['Minimum', 'Mean', 'Maximum'],
+            index=1
+        )
+    with col_SoH:
+        SoH = st.slider(
+            "Select the State of Health (SoH) (%)",
+            min_value=85,
+            max_value=100,
+            value=85,
+            step=1
+        )
 
     st.markdown("### Improve bus planning")
 
