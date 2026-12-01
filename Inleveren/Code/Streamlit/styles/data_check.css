@@ -250,21 +250,25 @@ body,
 /* ===== ALERT BACKGROUND COLORS ===== */
 
 /* Error messages */
-[data-testid="stAlert"] [role="alert"]:has(
-    [data-testid="stNotificationContentError"]
-),
-[data-testid="stAlert"] [data-testid="stAlertContainer"]:has(
-    [data-testid="stNotificationContentError"]
-) {
-    background: #B83232 !important;
+[data-testid="stAlertContentError"] {
+    background-color: #B83232 !important;
 }
 
 /* Warning messages */
-[data-testid="stAlert"] [role="alert"]:has(
-    [data-testid="stNotificationContentWarning"]
-),
-[data-testid="stAlert"] [data-testid="stAlertContainer"]:has(
-    [data-testid="stNotificationContentWarning"]
+[data-testid="stAlertContentWarning"] {
+    background-color: #B86512 !important;
+}
+
+/* Error container */
+[data-testid="stAlertContainer"]:has(
+    [data-testid="stAlertContentError"]
 ) {
-    background: #B86512 !important;
+    background-color: #B83232 !important;
+}
+
+/* Warning container */
+[data-testid="stAlertContainer"]:has(
+    [data-testid="stAlertContentWarning"]
+) {
+    background-color: #B86512 !important;
 }
