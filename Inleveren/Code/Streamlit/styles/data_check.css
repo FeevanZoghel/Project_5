@@ -272,3 +272,13 @@ body,
 ) {
     background-color: #B86512 !important;
 }
+
+/* ===== WHITE ERROR AND WARNING TEXT ===== */
+
+[data-testid="stAlertContentError"],
+[data-testid="stAlertContentError"] *,
+[data-testid="stAlertContentWarning"],
+[data-testid="stAlertContentWarning"] * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
