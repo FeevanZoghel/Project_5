@@ -135,7 +135,7 @@ body,
 
 /* ===== TITLES ===== */
 
-.st-key-box_feasibility h3 {
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) h3 {
     font-size: 50px !important;
     font-weight: 700 !important;
 }
