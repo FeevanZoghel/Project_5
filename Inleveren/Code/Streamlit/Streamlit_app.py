@@ -397,22 +397,55 @@ if keuze == "Data Check":
             if data_valid:
                 st.session_state['bp'] = validation_bp
 
-        if files_ready:
-            df1 = st.session_state["bp"]
-            df2 = st.session_state["tt"]
-            check_soh = 85
+    if files_ready:
+        with st.container(border=True, key="box_feasibility1"):
+                    col_title, col_radio, col_logo = st.columns(
+                        [4.5, 2, 0.5],
+                        vertical_alignment="center"
+                    )
 
-            feasibility_results = run_feasibility_checks(
-                df1, df2, check_soh
-            )
+                    with col_title:
+                        st.markdown(
+                            '<div class="feasibility-title">Feasibility checks for uploaded planning</div>',
+                            unsafe_allow_html=True
+                        )
 
-            show_feasibility_details(
-                feasibility_results,
-                df1,
-                df2,
-                check_soh,
-                container_key="error_details1"
-            )
+                    with col_logo:
+                        st.image("https://www.transdev.com/uploads/2026/09/logo.png", width=80)
+
+                        df1 = st.session_state['bp']
+                        check_soh = 85
+
+                    df2 = st.session_state['tt']
+
+                    feasibility_results = run_feasibility_checks(
+                        df1, df2, check_soh
+                    )
+
+                    with st.container(key="check_cards1"):
+                        col1, col2 = st.columns(2)
+                        with col1:
+                            st.markdown('<div class="column-title">🔋 Battery & charging</div>', unsafe_allow_html=True)
+                            status_check("Minimum SOC is maintained (10%)", feasibility_results["Minimum SOC"])
+                            status_check("SOH is correct (between 85% and 95%)", feasibility_results["SOH"])
+                            status_check("Minimum charging time (15 minutes)", feasibility_results["Minimum charging time"])
+                            status_check("Charging speed is correct", feasibility_results["Charging speed"])
+                        with col2:
+                            st.markdown('<div class="column-title">📍 Planning</div>', unsafe_allow_html=True)
+                            status_check("Start and end locations match", feasibility_results["Location continuity"])
+                            status_check("No overlapping trips", feasibility_results["Overlapping trips"])
+                            if "Required trips" in feasibility_results:
+                                status_check("All required trips", feasibility_results["Required trips"])
+                            else:
+                                st.info("Upload the timetable to check all required trips.")
+
+                    show_feasibility_details(
+                        feasibility_results,
+                        df1,
+                        df2,
+                        check_soh,
+                        container_key="error_details1"
+                    )
 
         col_energy, col_SoH = st.columns([2, 4], vertical_alignment="center")
         with col_energy:
