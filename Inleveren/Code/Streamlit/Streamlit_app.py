@@ -325,13 +325,10 @@ if keuze == "Data Check":
 
                 with col_title:
                     st.markdown(
-                        '<div class="feasibility-title">Feasibility checks</div>',
+                        '<div class="feasibility-title">Feasibility checks for uploaded planning</div>',
                         unsafe_allow_html=True
                     )
 
-
-                with col_radio:
-                    planning_choice = st.write('original planning')
                 with col_logo:
                     st.image("https://www.transdev.com/uploads/2026/09/logo.png", width=80)
 
