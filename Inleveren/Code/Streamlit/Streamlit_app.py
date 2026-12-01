@@ -317,7 +317,7 @@ if keuze == "Data Check":
             step=1
         )
 
-    if files_ready:
+    if files_ready and not input_errors:
         with st.container(border=True, key="box_feasibility"):
                     col_title, col_radio, col_logo = st.columns(
                         [4.5, 2, 0.5],
