@@ -250,15 +250,21 @@ body,
 /* ===== ALERT BACKGROUND COLORS ===== */
 
 /* Error messages */
-[data-testid="stAlert"] [data-baseweb="notification"]:has(
+[data-testid="stAlert"] [role="alert"]:has(
+    [data-testid="stNotificationContentError"]
+),
+[data-testid="stAlert"] [data-testid="stAlertContainer"]:has(
     [data-testid="stNotificationContentError"]
 ) {
-    background-color: #B83232 !important;
+    background: #B83232 !important;
 }
 
 /* Warning messages */
-[data-testid="stAlert"] [data-baseweb="notification"]:has(
+[data-testid="stAlert"] [role="alert"]:has(
+    [data-testid="stNotificationContentWarning"]
+),
+[data-testid="stAlert"] [data-testid="stAlertContainer"]:has(
     [data-testid="stNotificationContentWarning"]
 ) {
-    background-color: #B86512 !important;
+    background: #B86512 !important;
 }
