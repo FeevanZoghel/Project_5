@@ -128,8 +128,8 @@ body,
 }
 
 [data-testid="stExpander"] summary * {
-    color: #222 !important;
-    fill: #222 !important;
+    color: #ffffff !important;
+    fill: #ffffff !important;
 }
 
 
