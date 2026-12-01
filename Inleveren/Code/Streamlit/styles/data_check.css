@@ -1,22 +1,22 @@
 
 /* ===== FEASIBILITY ===== */
 
-.st-key-box_feasibility {
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) {
     background: white !important;
     border: 3px solid #EA3323 !important;
     border-radius: 14px !important;
     padding: 10px !important;
 }
 
-.st-key-box_feasibility h1,
-.st-key-box_feasibility h2,
-.st-key-box_feasibility h3,
-.st-key-box_feasibility p,
-.st-key-box_feasibility span {
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) h1,
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) h2,
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) h3,
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) p,
+:is(.st-key-box_feasibility, .st-key-box_feasibility1) span {
     color: #222 !important;
 }
 
-.st-key-check_cards [data-testid="stColumn"] {
+:is(.st-key-check_cards, .st-key-check_cards1) [data-testid="stColumn"] {
     background: white !important;
     border-top: 5px solid #EA3323 !important;
     border-radius: 12px !important;
@@ -24,10 +24,9 @@
     box-shadow: 0 4px 14px rgba(0,0,0,.12) !important;
 }
 
-.st-key-check_cards [data-testid="stHorizontalBlock"] {
+:is(.st-key-check_cards, .st-key-check_cards1) [data-testid="stHorizontalBlock"] {
     gap: 28px !important;
 }
-
 
 /* ===== UPLOAD ===== */
 
