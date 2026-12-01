@@ -95,12 +95,12 @@ body,
 
 [data-testid="stAlert"] {
     border-radius: 14px !important;
+    color: #ffffff !important;
 }
 
 /* Error messages: red border */
 [data-testid="stAlert"]:has([data-testid="stNotificationContentError"]) {
     border: 3px solid #EA3323 !important;
-    color: #ffffff !important;
 }
 
 /* Success messages: no border */
@@ -184,6 +184,7 @@ body,
 .st-key-error_details {
     max-height: 360px;
     overflow-y: auto;
+    color:  #ffffff;
 }
 
 
