@@ -124,7 +124,7 @@ body,
 [data-testid="stExpander"] summary,
 [data-testid="stExpander"] p,
 [data-testid="stExpander"] span {
-    color: #222 !important;
+    color: #ffffff !important;
 }
 
 [data-testid="stExpander"] summary * {
