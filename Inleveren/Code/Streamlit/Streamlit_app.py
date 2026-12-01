@@ -331,23 +331,12 @@ if keuze == "Data Check":
 
 
                 with col_radio:
-                    planning_choice = st.radio(
-                        "Select bus planning",
-                        ["Original planning", "Improved planning"],
-                        index = 1,
-                        horizontal=True,
-                        label_visibility="collapsed",
-                        key="feasibility_planning_choice"
-                    )
+                    planning_choice = st.write('original planning')
                 with col_logo:
                     st.image("https://www.transdev.com/uploads/2026/09/logo.png", width=80)
 
-                if planning_choice == 'Original planning':
                     df1 = st.session_state['bp']
                     check_soh = 85
-                else:
-                    df1 = st.session_state['improved_bp']
-                    check_soh = st.session_state.get('improved_soh', 85)
 
                 validation_df = df1[[
                     'start location', 'end location', 'start time', 'end time',
