@@ -663,61 +663,6 @@ def show_overlapping_trip_errors(df):
     for error in get_overlapping_trip_errors(df):
         st.error(error)
 
-def status_check(text, is_valid):
-    """
-    Displays a green check mark or red cross for a validation result.
-
-    Args:
-        text (str): Description of the validation check.
-        is_valid (bool): Indicates whether the check passed.
-
-    Returns:
-        None: Displays the validation status in Streamlit.
-    """
-    if is_valid:
-        color = "#4CAF50"
-        symbol = "✓"
-    else:
-        color = "#EA3323"
-        symbol = "✕"
-
-    html = f"""
-<div style="
-    background:#F3F4F6;
-    border-radius:10px;
-    padding:10px 14px;
-    margin:10px 0;
-    display:flex;
-    align-items:center;
-    gap:14px;
-    width:100%;
-    box-sizing:border-box;
-">
-    <div style="
-        width:32px;
-        height:32px;
-        min-width:32px;
-        border-radius:6px;
-        background:{color};
-        color:white;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        font-size:22px;
-        font-weight:bold;
-        line-height:1;
-    ">{symbol}</div>
-    <span style="
-        font-size:16px;
-        color:#222222;
-        font-weight:500;
-    ">{text}</span>
-</div>
-"""
-
-    st.markdown(html, unsafe_allow_html=True)
-
-
 def status_check(label, result):
     status, error = result
 
@@ -765,3 +710,12 @@ def status_check(label, result):
             </div>
         </div>
     """, unsafe_allow_html=True)
+
+
+def safe_check(check_function, *args, **kwargs):
+    try:
+        result = check_function(*args, **kwargs)
+        return bool(result), None
+
+    except Exception as e:
+        return None, str(e)
