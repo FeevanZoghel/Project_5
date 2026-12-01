@@ -246,3 +246,19 @@ body,
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
 }
+
+/* ===== ALERT BACKGROUND COLORS ===== */
+
+/* Error messages */
+[data-testid="stAlert"] [data-baseweb="notification"]:has(
+    [data-testid="stNotificationContentError"]
+) {
+    background-color: #B83232 !important;
+}
+
+/* Warning messages */
+[data-testid="stAlert"] [data-baseweb="notification"]:has(
+    [data-testid="stNotificationContentWarning"]
+) {
+    background-color: #B86512 !important;
+}
