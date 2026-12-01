@@ -205,8 +205,10 @@ body,
     border-color: #000000 !important;
 }
 
-/* White text inside feasibility error messages */
-.st-key-box_feasibility [data-testid="stAlert"]:has([data-testid="stNotificationContentError"]) p,
-.st-key-box_feasibility [data-testid="stAlert"]:has([data-testid="stNotificationContentError"]) span {
+/* ===== WHITE ALERT TEXT ===== */
+
+.st-key-box_feasibility [data-testid="stAlert"],
+.st-key-box_feasibility [data-testid="stAlert"] * {
     color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
 }
