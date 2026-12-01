@@ -13,7 +13,7 @@
 .st-key-box_feasibility h3,
 .st-key-box_feasibility p,
 .st-key-box_feasibility span {
-    color: #ffffff !important;
+    color: #222 !important;
 }
 
 .st-key-check_cards [data-testid="stColumn"] {
@@ -203,4 +203,10 @@ body,
 .st-key-feasibility_planning_choice [data-testid="stRadioOption"][data-selected="true"] > div > div:first-child {
     background: #000000 !important;
     border-color: #000000 !important;
+}
+
+/* White text inside feasibility error messages */
+.st-key-box_feasibility [data-testid="stAlert"]:has([data-testid="stNotificationContentError"]) p,
+.st-key-box_feasibility [data-testid="stAlert"]:has([data-testid="stNotificationContentError"]) span {
+    color: #FFFFFF !important;
 }
