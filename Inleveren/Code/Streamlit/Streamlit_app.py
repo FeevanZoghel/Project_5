@@ -391,8 +391,8 @@ if keuze == "Data Check":
                                     show_overlapping_trip_errors(df1)
                                 if "Required trips" in feasibility_results and not feasibility_results["Required trips"]:
                                     show_required_trip_errors(df1, df2)
-    else:
-        st.error('Upload files to see feasibility checks')
+    # else:
+    #     st.error('Upload files to see feasibility checks')
 
     st.markdown("### Improve bus planning")
 
