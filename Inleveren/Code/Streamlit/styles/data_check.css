@@ -11,10 +11,10 @@
 .st-key-box_feasibility h1,
 .st-key-box_feasibility h2,
 .st-key-box_feasibility h3,
-.st-key-box_feasibility p,
-.st-key-box_feasibility span {
+.st-key-box_feasibility p
+/* .st-key-box_feasibility span {
     color: #222 !important;
-}
+} */
 
 .st-key-check_cards [data-testid="stColumn"] {
     background: white !important;
