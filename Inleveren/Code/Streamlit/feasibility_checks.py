@@ -668,15 +668,15 @@ def status_check(label, result):
 
     if status is True:
         icon = "✓"
-        color = "#4CAF50"
+        background_color = "#4CAF50"
 
     elif status is False:
         icon = "✕"
-        color = "#EA3323"
+        background_color = "#EA3323"
 
     else:
         icon = "!"
-        color = "#F59E0B"
+        background_color = "#F59E0B"
         label += " – Unable to check"
 
     st.markdown(f"""
@@ -691,8 +691,8 @@ def status_check(label, result):
             color: #222222;
         ">
             <div style="
-                background: {color};
-                color: white !important;
+                background: {background_color};
+                color: #FFFFFF !important;
                 width: 34px;
                 height: 34px;
                 min-width: 34px;
