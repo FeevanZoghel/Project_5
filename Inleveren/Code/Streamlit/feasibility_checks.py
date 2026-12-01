@@ -684,14 +684,14 @@ def status_check(label, result):
             display: flex;
             align-items: center;
             gap: 14px;
-            background: #F2F3F5;
+            background_color: #F2F3F5;
             padding: 10px 14px;
             border-radius: 10px;
             margin-bottom: 10px;
             color: #222222;
         ">
             <div style="
-                background: {background_color};
+                background-color: {background_color};
                 color: #FFFFFF !important;
                 width: 34px;
                 height: 34px;
